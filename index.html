@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2027 서호주 퍼스 가족 여행 가이드</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
     --navy: #0f294a;
@@ -296,6 +298,75 @@
   .checklist-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ocean); }
   .checklist-item.done span { text-decoration: line-through; color: var(--muted); }
 
+  #trip-map {
+    width: 100%;
+    height: 460px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    z-index: 1;
+  }
+  .day-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 12px;
+  }
+  .day-chip {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .day-chip.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .map-marker-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.35);
+  }
+  .route-summary-list {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+  }
+  .route-spot-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .route-spot-card:hover { border-color: var(--ocean); background: #f0f9ff; }
+  .route-spot-card strong { color: var(--navy); display: block; margin-bottom: 2px; }
+  .route-spot-card a { color: var(--ocean); font-size: 12px; text-decoration: none; font-weight: 700; }
+
   footer {
     text-align: center;
     color: var(--muted);
@@ -323,6 +394,7 @@
 
 <nav class="nav-bar">
   <button class="nav-btn active" onclick="showTab('compare', this)">🧭 일정 비교</button>
+  <button class="nav-btn" onclick="showTab('map', this)">🗺️ 동선 지도</button>
   <button class="nav-btn" onclick="showTab('itinerary', this)">📅 상세 일정</button>
   <button class="nav-btn" onclick="showTab('bookings', this)">🔗 예약·체크</button>
   <button class="nav-btn" onclick="showTab('budget', this)">💰 예산표</button>
@@ -385,6 +457,23 @@
         <strong>🌙 2월 9일(화) 피나클스 은하수 최적기:</strong> 이날은 <strong>음력 1월 3일(초승달)</strong>이라 밤하늘 달빛이 거의 없어 은하수 관측에 최상의 조건입니다!<br>
         <strong>🐨 만 12세 아동 요금 혜택:</strong> 로트네스트 페리(SeaLink / Rottnest Express)와 캐버샴 야생동물 공원 모두 <strong>만 12세 아동 할인</strong>이 적용됩니다.
       </div>
+    </div>
+  </section>
+
+  <!-- TAB 1.5: 동선 지도 -->
+  <section id="map" class="tab-panel">
+    <div class="card">
+      <h2>🗺️ 서호주 일자별 이동 동선 지도</h2>
+      <p style="margin:0 0 10px; font-size:13.2px; color:#475569;">
+        일정 플랜과 날짜를 선택하면 해당 구간의 이동 경로와 지점이 지도에 표시됩니다. 마커나 아래 카드를 누르면 <strong>구글 지도 길찾기</strong>로 바로 연결됩니다.
+      </p>
+      <div class="toggle-row" style="margin-bottom:8px;">
+        <button class="toggle-btn active" id="mapBtnA" onclick="setMapPlan('planA', this)">⭐ 추천 A (남부 1박 포함)</button>
+        <button class="toggle-btn" id="mapBtnCurrent" onclick="setMapPlan('planCurrent', this)">현재안 (퍼스 시내 4박)</button>
+      </div>
+      <div id="day-chips" class="day-chips"></div>
+      <div id="trip-map"></div>
+      <div id="route-summary" class="route-summary-list"></div>
     </div>
   </section>
 
@@ -613,6 +702,10 @@
     document.getElementById(id).classList.add('active');
     btn.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (id === 'map') {
+      initMapIfNeeded();
+      setTimeout(() => { if (tripMap) { tripMap.invalidateSize(); renderMapRoute(); } }, 120);
+    }
   }
   function showPlan(id, btn) {
     document.getElementById('planA').style.display = id === 'planA' ? 'block' : 'none';
@@ -652,6 +745,145 @@
     });
     listEl.appendChild(label);
   });
+
+  // ===== Interactive Route Map (Leaflet) =====
+  const SPOTS = {
+    airport:     { name: '퍼스 공항 (PER T1)', coords: [-31.9403, 115.9672], desc: '2/7 05:25 도착 · 2/15 01:20 출국' },
+    fremantle:   { name: '프리맨틀 (마켓·B-Shed)', coords: [-32.0569, 115.7439], desc: '1~2일차 숙소 거점 · 일요일 마켓 · 페리 선착장' },
+    rottnest:    { name: '로트네스트 아일랜드', coords: [-32.0062, 115.5123], desc: 'B-Shed 페리 25분 · 쿼카 · 리틀 살몬 베이' },
+    yanchep:     { name: '얀쳅 국립공원', coords: [-31.5492, 115.6873], desc: '코알라 보드워크 (프리맨틀에서 1h 10m)' },
+    cervantes:   { name: '세르반테스 (랍스터 쉑)', coords: [-30.4958, 115.0694], desc: '3일차 1박 · 랍스터 점심 (15:00 마감 전)' },
+    pinnacles:   { name: '피나클스 사막', coords: [-30.6042, 115.1575], desc: '일몰 & 음력 1/3 초승달 은하수 관측' },
+    lancelin:    { name: '란셀린 모래언덕', coords: [-31.0114, 115.3358], desc: '오전 샌드보딩 체험 (세르반테스 55분)' },
+    mandurah:    { name: '만두라 (중간 점심)', coords: [-32.5361, 115.7424], desc: '남부 이동 중 해안 점심·휴식 스톱' },
+    busselton:   { name: '버셀턴 제티', coords: [-33.6306, 115.3388], desc: '꼬마기차 & 수중 전망대 (10~11시 투어)' },
+    canalrocks:  { name: '카날 록스', coords: [-33.6669, 114.9964], desc: '인도양 화강암 절경 산책 (버셀턴 45분)' },
+    mammoth:     { name: '맘모스 동굴', coords: [-34.0617, 115.0319], desc: '마가렛 리버 대표 석회 동굴 (추천 A)' },
+    hamelin:     { name: '햄린 베이 (야생 가오리)', coords: [-34.2192, 115.0289], desc: '해변가 야생 대형 가오리 체험 (추천 A)' },
+    perthcbd:    { name: '퍼스 CBD (엘리자베스 키)', coords: [-31.9575, 115.8568], desc: '후반 숙소 거점 · 시내 야경 · 렌터카 반납' },
+    kingspark:   { name: '킹스 파크', coords: [-31.9609, 115.8322], desc: '트리탑 워크웨이 & 시내 전경' },
+    blueboat:    { name: '블루 보트 하우스', coords: [-31.9739, 115.8195], desc: '스완강 인생샷 포토 스팟' },
+    cottesloe:   { name: '코테슬로 비치', coords: [-31.9942, 115.7510], desc: '해수욕 & 인도양 선셋 (기차 이동)' },
+    caversham:   { name: '캐버샴 야생동물 공원', coords: [-31.8544, 115.9517], desc: '캥거루 먹이 주기 · 웜뱃 · 코알라 체험' },
+    aqwa:        { name: '힐러리스 & AQWA 수족관', coords: [-31.8256, 115.7386], desc: '서호주 수족관 & 보트 하버' },
+    perthmint:   { name: '더 퍼스 민트', coords: [-31.9566, 115.8691], desc: '금괴 주조 투어 (2/14 오전 10:30)' }
+  };
+
+  const ROUTES = {
+    planA: [
+      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'] },
+      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'] },
+      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2h 45m', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'] },
+      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 남하 약 3h 30m', spots: ['cervantes', 'lancelin', 'mandurah', 'busselton'] },
+      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '남부 관광 → 일몰 전 퍼스 복귀', spots: ['busselton', 'canalrocks', 'mammoth', 'hamelin', 'perthcbd'] },
+      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'] },
+      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '우버/기차 (캐버샴 또는 AQWA)', spots: ['perthcbd', 'caversham'] },
+      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'] }
+    ],
+    planCurrent: [
+      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'] },
+      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'] },
+      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2h 45m', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'] },
+      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 약 2h 30m', spots: ['cervantes', 'lancelin', 'perthcbd'] },
+      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '남부 당일 왕복 약 5h 30m', spots: ['perthcbd', 'busselton', 'canalrocks', 'perthcbd'] },
+      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'] },
+      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '기차/우버 (AQWA 또는 캐버샴)', spots: ['perthcbd', 'aqwa'] },
+      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'] }
+    ]
+  };
+
+  let tripMap = null;
+  let routeLayerGroup = null;
+  let currentMapPlan = 'planA';
+  let currentMapDay = 0; // 0 = All days
+
+  function initMapIfNeeded() {
+    if (tripMap) return;
+    tripMap = L.map('trip-map', { scrollWheelZoom: true }).setView([-32.0, 115.6], 7);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 18
+    }).addTo(tripMap);
+    routeLayerGroup = L.layerGroup().addTo(tripMap);
+    buildDayChips();
+    renderMapRoute();
+  }
+
+  function setMapPlan(plan, btn) {
+    currentMapPlan = plan;
+    currentMapDay = 0;
+    document.getElementById('mapBtnA').classList.toggle('active', plan === 'planA');
+    document.getElementById('mapBtnCurrent').classList.toggle('active', plan === 'planCurrent');
+    buildDayChips();
+    renderMapRoute();
+  }
+
+  function buildDayChips() {
+    const wrap = document.getElementById('day-chips');
+    wrap.innerHTML = '';
+    const allBtn = document.createElement('button');
+    allBtn.className = 'day-chip' + (currentMapDay === 0 ? ' active' : '');
+    allBtn.textContent = '전체 동선';
+    allBtn.onclick = () => { currentMapDay = 0; buildDayChips(); renderMapRoute(); };
+    wrap.appendChild(allBtn);
+
+    ROUTES[currentMapPlan].forEach(r => {
+      const btn = document.createElement('button');
+      btn.className = 'day-chip' + (currentMapDay === r.day ? ' active' : '');
+      btn.innerHTML = `<span class="dot" style="background:${r.color};"></span>${r.label}`;
+      btn.onclick = () => { currentMapDay = r.day; buildDayChips(); renderMapRoute(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderMapRoute() {
+    if (!tripMap || !routeLayerGroup) return;
+    routeLayerGroup.clearLayers();
+    const routes = ROUTES[currentMapPlan].filter(r => currentMapDay === 0 || r.day === currentMapDay);
+    const boundsPoints = [];
+    const summaryEl = document.getElementById('route-summary');
+    summaryEl.innerHTML = '';
+    const seenMarkers = new Set();
+
+    routes.forEach(r => {
+      const latlngs = r.spots.map(k => SPOTS[k].coords);
+      latlngs.forEach(pt => boundsPoints.push(pt));
+      L.polyline(latlngs, {
+        color: r.color,
+        weight: currentMapDay === 0 ? 3.5 : 5,
+        opacity: 0.85,
+        dashArray: r.dashed ? '7, 7' : null
+      }).addTo(routeLayerGroup);
+
+      r.spots.forEach((k, idx) => {
+        const s = SPOTS[k];
+        const markerKey = currentMapDay === 0 ? k : `${r.day}-${idx}-${k}`;
+        if (seenMarkers.has(markerKey)) return;
+        seenMarkers.add(markerKey);
+
+        const badgeText = currentMapDay === 0 ? `D${r.day}` : `${idx + 1}`;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="map-marker-badge" style="background:${r.color};">${badgeText}</div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${s.coords[0]},${s.coords[1]}`;
+        const marker = L.marker(s.coords, { icon }).addTo(routeLayerGroup);
+        marker.bindPopup(`<strong>${r.label} · ${s.name}</strong><br>${s.desc}<br><span style="color:#64748b;font-size:12px;">${r.mode}</span><br><a href="${gmapUrl}" target="_blank" style="color:#0284c7;font-weight:700;">구글 지도에서 보기 ↗</a>`);
+
+        const card = document.createElement('div');
+        card.className = 'route-spot-card';
+        card.innerHTML = `<strong><span class="dot" style="background:${r.color};margin-right:5px;"></span>${r.label} · ${s.name}</strong><div>${s.desc}</div><a href="${gmapUrl}" target="_blank" onclick="event.stopPropagation()">구글 지도 열기 ↗</a>`;
+        card.onclick = () => { tripMap.setView(s.coords, 11, { animate: true }); marker.openPopup(); };
+        summaryEl.appendChild(card);
+      });
+    });
+
+    if (boundsPoints.length > 0) {
+      tripMap.fitBounds(boundsPoints, { padding: [36, 36], maxZoom: 12 });
+    }
+  }
 </script>
 </body>
 </html>
