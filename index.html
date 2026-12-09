@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 서호주 퍼스 가족 여행 가이드</title>
+<style>
+  :root {
+    --navy: #0f294a;
+    --ocean: #0284c7;
+    --ocean-light: #e0f2fe;
+    --sunset: #d97706;
+    --sunset-light: #fef3c7;
+    --green: #15803d;
+    --green-light: #dcfce7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f294a 0%, #0369a1 60%, #0284c7 100%);
+    color: #fff;
+    padding: 28px 20px 24px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 14px;
+    color: #e0f2fe;
+  }
+  .flight-pill-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .flight-pill {
+    background: rgba(15,41,74,0.45);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    color: #f8fafc;
+  }
+
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 10px;
+    gap: 4px;
+    justify-content: safe center;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    padding: 13px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .nav-btn.active {
+    color: var(--ocean);
+    border-bottom-color: var(--ocean);
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 18px 14px 48px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 14px 0 8px;
+    font-size: 15px;
+    color: var(--navy);
+  }
+
+  .alert {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--sunset);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+  }
+  .alert.green {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    border-left-color: var(--green);
+  }
+
+  .plan-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .plan-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    background: #fff;
+    position: relative;
+  }
+  .plan-card.recommended {
+    border-color: var(--ocean);
+    background: #f0f9ff;
+  }
+  .plan-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .plan-card.recommended .plan-tag {
+    background: var(--ocean);
+    color: #fff;
+  }
+  .plan-card h4 { margin: 0 0 8px; font-size: 15.5px; color: var(--navy); }
+  .plan-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  .plan-card li { margin-bottom: 5px; }
+
+  .toggle-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .toggle-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toggle-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  .day-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .day-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .day-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .stay-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ocean-light);
+    color: #0369a1;
+  }
+  .stay-badge.star { background: var(--sunset-light); color: #92400e; }
+  .stay-badge.green { background: var(--green-light); color: #166534; }
+  .day-body { font-size: 13.8px; }
+  .day-tip {
+    margin-top: 8px;
+    font-size: 12.8px;
+    color: #475569;
+    background: #f8fafc;
+    padding: 7px 10px;
+    border-radius: 8px;
+  }
+
+  .link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .link-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .link-card:hover { border-color: var(--ocean); transform: translateY(-1px); }
+  .link-card strong { display: block; color: var(--ocean); font-size: 14.5px; margin-bottom: 3px; }
+  .link-card span { font-size: 12.8px; color: var(--muted); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.2px;
+    margin-top: 8px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    text-align: left;
+  }
+  th { background: var(--navy); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; white-space: nowrap; }
+  .total-row td { background: #eff6ff !important; font-weight: 800; color: var(--navy); }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ocean); }
+  .checklist-item.done span { text-decoration: line-through; color: var(--muted); }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 16px;
+  }
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 20px; }
+    table { font-size: 12px; }
+    th, td { padding: 7px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-badge">2027 WESTERN AUSTRALIA FAMILY TRIP</div>
+  <h1>서호주 퍼스(Perth) 8박 10일 여행 플래너</h1>
+  <p>2027.02.06(토) ~ 02.15(월) · 성인 2명 + 자녀 1명(만 12세)</p>
+  <div class="flight-pill-wrap">
+    <div class="flight-pill">✈️ 출국: 2/6(토) 16:55 ICN → <strong>2/7(일) 05:25 PER</strong> (수하물 30kg)</div>
+    <div class="flight-pill">✈️ 귀국: <strong>2/15(월) 01:20 PER</strong> → 15:40 ICN (수하물 25kg)</div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="showTab('compare', this)">🧭 일정 비교</button>
+  <button class="nav-btn" onclick="showTab('itinerary', this)">📅 상세 일정</button>
+  <button class="nav-btn" onclick="showTab('bookings', this)">🔗 예약·체크</button>
+  <button class="nav-btn" onclick="showTab('budget', this)">💰 예산표</button>
+  <button class="nav-btn" onclick="showTab('tips', this)">🚗 운전·준비물</button>
+</nav>
+
+<main class="container">
+
+  <!-- TAB 1: 일정 비교 -->
+  <section id="compare" class="tab-panel active">
+    <div class="card">
+      <h2>🔍 핵심 결정 포인트 (함께 상의해요!)</h2>
+      <div class="alert">
+        <strong>1) 귀국편 실제 시간 반영:</strong> 2/15(월) <strong>새벽 01:20 퍼스 출발</strong>이므로 2/14(일) 밤 22:30에 공항으로 이동합니다. 마지막 날 <strong>숙소 1박 추가(실제 차액 약 23만 원)</strong> 시 밤 10시까지 샤워하고 쉬다 나갈 수 있어 가장 쾌적합니다.<br>
+        <strong>2) 남부(버셀턴) 1박 추가 여부:</strong> 퍼스 시내 4박 중 1박을 버셀턴으로 빼면 2/11 왕복 5.5시간 강행군을 없애고 <strong>햄린 베이 야생 가오리 + 맘모스 동굴</strong>까지 여유롭게 볼 수 있습니다. (+약 10~15만 원)
+      </div>
+
+      <div class="plan-cards">
+        <div class="plan-card recommended">
+          <span class="plan-tag">⭐ 가장 추천 · 대자연 완성형</span>
+          <h4>추천 A: 남부 1박 추가형</h4>
+          <ul>
+            <li><strong>숙소(7박):</strong> 프리맨틀 2박 → 세르반테스 1박 → <strong>버셀턴 1박</strong> → <strong>퍼스 3박 연박</strong></li>
+            <li><strong>렌터카:</strong> 4일(96시간) · 시내 주차 1박만</li>
+            <li><strong>추가 체험:</strong> 햄린 베이 야생 가오리, 맘모스 동굴, 캐버샴 야생동물 공원</li>
+            <li><strong>운전:</strong> 하루 최대 3.5시간으로 분산</li>
+            <li><strong>예산:</strong> 현재안 대비 <strong>+10~15만 원</strong></li>
+          </ul>
+        </div>
+
+        <div class="plan-card">
+          <span class="plan-tag">기존 확정안 · 시내 여유형</span>
+          <h4>현재안: 퍼스 시내 4박형</h4>
+          <ul>
+            <li><strong>숙소(7박):</strong> 프리맨틀 2박 → 세르반테스 1박 → <strong>퍼스 4박</strong></li>
+            <li><strong>렌터카:</strong> 3일(72시간) · 시내 주차 2박</li>
+            <li><strong>특징:</strong> 숙소 이동 3회로 최소화, 시내 휴식 시간 넉넉</li>
+            <li><strong>아쉬운 점:</strong> 2/11 버셀턴 왕복 5.5시간 운전(맘모스 동굴·가오리 제외)</li>
+            <li><strong>예산:</strong> 약 546~569만 원 (항공 제외)</li>
+          </ul>
+        </div>
+
+        <div class="plan-card">
+          <span class="plan-tag">휴양 집중 · 운전 최소화</span>
+          <h4>추천 B: 투어 중심형</h4>
+          <ul>
+            <li><strong>숙소(7박):</strong> 프리맨틀 2박 → <strong>퍼스 5박</strong></li>
+            <li><strong>렌터카:</strong> 없음 (피나클스 별밤 투어 이용)</li>
+            <li><strong>특징:</strong> 캐버샴 공원 + 스완 밸리 + 목요일 스카보로 선셋 마켓</li>
+            <li><strong>운전:</strong> 장거리 운전 스트레스 0%</li>
+            <li><strong>예산:</strong> 현재안 대비 <strong>-30~40만 원</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>✨ 이번 일정의 숨은 하이라이트</h2>
+      <div class="alert green">
+        <strong>🌙 2월 9일(화) 피나클스 은하수 최적기:</strong> 이날은 <strong>음력 1월 3일(초승달)</strong>이라 밤하늘 달빛이 거의 없어 은하수 관측에 최상의 조건입니다!<br>
+        <strong>🐨 만 12세 아동 요금 혜택:</strong> 로트네스트 페리(SeaLink / Rottnest Express)와 캐버샴 야생동물 공원 모두 <strong>만 12세 아동 할인</strong>이 적용됩니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 상세 일정 -->
+  <section id="itinerary" class="tab-panel">
+    <div class="toggle-row">
+      <button class="toggle-btn active" onclick="showPlan('planA', this)">⭐ 추천 A (남부 1박 추가형)</button>
+      <button class="toggle-btn" onclick="showPlan('planCurrent', this)">현재안 (퍼스 시내 4박형)</button>
+    </div>
+
+    <div id="planA">
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">1일차 · 2/7(일) 도착 &amp; 프리맨틀</span><span class="stay-badge">프리맨틀 1박</span></div>
+        <div class="day-body">05:25 PER 도착 → 우버로 프리맨틀 이동(35분) &amp; 짐 보관 → 카푸치노 스트리트 브런치 → <strong>일요일 프리맨틀 마켓</strong> → 피싱 보트 하버 점심 &amp; 14:00 체크인·낮잠 휴식</div>
+        <div class="day-tip">💡 밤비행기 직후 무리하지 않고 시차 적응 + 일요일에만 여는 프리맨틀 마켓 확보!</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">2일차 · 2/8(월) 로트네스트 아일랜드</span><span class="stay-badge">프리맨틀 2박</span></div>
+        <div class="day-body"><strong>08:30 Fremantle B-Shed 페리</strong> (편도 25분) → 쿼카 인증샷 → <strong>리틀 살몬 베이 / The Basin</strong> 스노클링 → 에어컨 순환버스 섬 일주 → <strong>18:30 페리 복귀</strong></div>
+        <div class="day-tip">💡 프리맨틀 출발이라 퍼스 시내보다 1시간 빠르고 요금도 10만 원 이상 저렴합니다.</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">3일차 · 2/9(화) 얀쳅 &amp; 피나클스 은하수</span><span class="stay-badge star">세르반테스 1박</span></div>
+        <div class="day-body"><strong>09:00 렌터카 픽업(96시간 시작)</strong> → 얀쳅 국립공원(코알라) → 13:15 <strong>세르반테스 랍스터 쉑</strong> 점심(15:00 마감 전) → 체크인 휴식 → <strong>피나클스 사막 일몰 &amp; 은하수 관측</strong></div>
+        <div class="day-tip">🌙 음력 1/3 초승달로 달빛 없는 최고의 은하수! 사막 밤바람용 얇은 겉옷 필수.</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">4일차 · 2/10(수) 란셀린 &amp; 남부 이동</span><span class="stay-badge green">버셀턴 1박</span></div>
+        <div class="day-body">오전 <strong>란셀린 모래언덕</strong> 샌드보딩 → 남하 이동(중간 만두라/번버리 점심 휴식, 총 운전 약 3.5시간) → 오후 <strong>버셀턴 해변 산책</strong> &amp; 남부 숙소 체크인</div>
+        <div class="day-tip">💡 세르반테스·버셀턴 2박 동안은 작은 가방만 들고, 큰 캐리어는 SUV 트렁크에 보관하세요.</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">5일차 · 2/11(목) 버셀턴 제티 &amp; 야생 가오리</span><span class="stay-badge">퍼스 시내 1박</span></div>
+        <div class="day-body">오전 <strong>버셀턴 제티(10:00~11:00 꼬마기차·수중전망대)</strong> → <strong>카날 록스</strong> → <strong>햄린 베이 야생 가오리</strong> 또는 <strong>맘모스 동굴</strong> → 16:00 출발, 19:00 일몰 전 퍼스 체크인</div>
+        <div class="day-tip">⚠️ 일몰(19:10) 전 퍼스 복귀로 남부 국도 야생 캥거루 야간 운전 위험을 완벽히 차단!</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">6일차 · 2/12(금) 킹스 파크 &amp; 코테슬로 비치</span><span class="stay-badge">퍼스 시내 2박</span></div>
+        <div class="day-body"><strong>09:00 렌터카 시내 반납</strong> → <strong>킹스 파크</strong> 트리탑 워크웨이 &amp; <strong>블루 보트 하우스</strong> → 한낮 더위 휴식 → 오후 기차(Fremantle Line)로 <strong>코테슬로 비치</strong> 해수욕 &amp; 일몰</div>
+        <div class="day-tip">💡 평일 아침 09:00 반납으로 지점 마감(17시) 걱정 끝! 시내 주차비도 1박만 발생합니다.</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">7일차 · 2/13(토) 캐버샴 공원 &amp; 쇼핑</span><span class="stay-badge">퍼스 시내 3박</span></div>
+        <div class="day-body">오전 <strong>캐버샴 야생동물 공원</strong>(캥거루·웜뱃·코알라) <em>또는 AQWA 수족관</em> → 오후 헤이·머레이 스트리트 &amp; 마트 쇼핑 → 마지막 밤 스테이크 만찬</div>
+        <div class="day-tip">✈️ <strong>2/13(토) 새벽 01:20</strong> 싱가포르항공 귀국편 온라인 체크인 오픈! 무료로 3인 좌석 지정하세요.</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">8일차 · 2/14(일) 더 퍼스 민트 &amp; 출국</span><span class="stay-badge star">선택: 1박 추가</span></div>
+        <div class="day-body">10:30 <strong>더 퍼스 민트</strong> 금괴 주조 투어 → 시내 브런치·카페 휴식·짐 정리 → 저녁 식사·샤워 후 <strong>22:30 PER T1 이동</strong> → <strong>2/15(월) 01:20 SQ216 출국</strong> (15:40 인천 도착)</div>
+        <div class="day-tip">💡 귀국편 수하물은 <strong>1인 25kg</strong>(출국 30kg보다 5kg 적음)이므로 짐 무게를 꼭 확인하세요.</div>
+      </div>
+    </div>
+
+    <div id="planCurrent" style="display:none;">
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">1~3일차 · 2/7(일)~2/9(화)</span><span class="stay-badge">프리맨틀 2박 → 세르반테스 1박</span></div>
+        <div class="day-body">추천 A와 동일 (프리맨틀 마켓 → 로트네스트 풀타임 → 09:00 렌터카 72시간 픽업 · 얀쳅 · 랍스터 쉑 · 피나클스 은하수)</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">4일차 · 2/10(수) 란셀린 &amp; 퍼스 입성</span><span class="stay-badge">퍼스 시내 1박</span></div>
+        <div class="day-body">오전 <strong>란셀린 모래언덕</strong> 샌드보딩 → 퍼스 시내 아파트먼트 체크인 &amp; 세탁·휴식 → 저녁 <strong>엘리자베스 키</strong> &amp; 벨타워 야경</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">5일차 · 2/11(목) 버셀턴 남부 당일치기</span><span class="stay-badge">퍼스 시내 2박</span></div>
+        <div class="day-body">08:00 출발 → <strong>11:00 버셀턴 제티</strong> 꼬마기차·수중전망대 → 점심 → <strong>카날 록스</strong> → 16:00 출발, 19:00 일몰 전 퍼스 복귀 *(맘모스 동굴 제외)*</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">6~8일차 · 2/12(금)~2/14(일)</span><span class="stay-badge">퍼스 시내 3~4박 (+선택 1박)</span></div>
+        <div class="day-body">2/12 09:00 렌터카 반납 · 킹스파크 · 코테슬로 비치 → 2/13 AQWA(또는 캐버샴) &amp; 쇼핑 → 2/14 더 퍼스 민트 · 22:30 공항 이동(2/15 01:20 출국)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 예약 링크 & 체크리스트 -->
+  <section id="bookings" class="tab-panel">
+    <div class="card">
+      <h2>🔗 공식 예약 사이트 바로가기</h2>
+      <div class="link-grid">
+        <a class="link-card" href="https://www.sealink.com.au/rottnest-island/" target="_blank">
+          <strong>SeaLink 로트네스트 페리 ↗</strong>
+          <span>Fremantle B-Shed 08:30↔18:30 · 아동 무료 프로모션 확인</span>
+        </a>
+        <a class="link-card" href="https://www.rottnestexpress.com.au/" target="_blank">
+          <strong>Rottnest Express 페리 ↗</strong>
+          <span>Fremantle B-Shed 왕복 · 순환버스+스노클링 번들</span>
+        </a>
+        <a class="link-card" href="https://www.busseltonjetty.com.au/" target="_blank">
+          <strong>버셀턴 제티 공식 예약 ↗</strong>
+          <span>Train &amp; Underwater Observatory (성수기 조기 매진 주의)</span>
+        </a>
+        <a class="link-card" href="https://www.perthmint.com/" target="_blank">
+          <strong>더 퍼스 민트 (Perth Mint) ↗</strong>
+          <span>Gold Tour 금괴 주조 체험 (2/14 오전 10:30 추천)</span>
+        </a>
+        <a class="link-card" href="https://www.cavershamwildlife.com.au/" target="_blank">
+          <strong>캐버샴 야생동물 공원 ↗</strong>
+          <span>매일 09:00~16:30 · 성인 A$39 / 아동(3~14세) A$18</span>
+        </a>
+        <a class="link-card" href="https://shop.dbca.wa.gov.au/collections/park-passes" target="_blank">
+          <strong>서호주 국립공원 패스 ↗</strong>
+          <span>Holiday Pass (5일권 약 A$46/차량 · 얀쳅+피나클스 통합)</span>
+        </a>
+      </div>
+
+      <h3>🏨 추천 숙소 후보 (무료취소 조건 선점 권장)</h3>
+      <ul style="margin:0; padding-left:18px; font-size:13.8px;">
+        <li><strong>프리맨틀 2박 (2/7~2/9):</strong> Quest Fremantle (아파트먼트) / Esplanade Hotel Fremantle (수영장)</li>
+        <li><strong>세르반테스 1박 (2/9~2/10):</strong> Pinnacles Edge Resort / Cervantes Lodge</li>
+        <li><strong>버셀턴 1박 (추천 A, 2/10~2/11):</strong> Abbey Beach Resort / Esplanade Hotel Busselton / Broadwater Resort</li>
+        <li><strong>퍼스 시내 3~4박:</strong> <strong>Quest East Perth</strong> (2BR 2욕실·세탁기·주방) / <strong>Adina Apartment Hotel Perth</strong> (리모델링·세탁기·주방·위치 최상)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>✅ 예약 진행 체크리스트 <span style="font-size:12px; font-weight:400; color:#64748b;">(이 기기에 자동 저장됩니다)</span></h2>
+      <div id="checklist"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 예산표 -->
+  <section id="budget" class="tab-panel">
+    <div class="card">
+      <h2>💰 예상 총예산표 (항공권 제외 · 3인 기준)</h2>
+      <p style="margin:0 0 8px; font-size:13px; color:#64748b;">적용 환율: <strong>1 AUD ≈ 865원</strong> (2026년 12월 기준) · 항공권(451.1만 원) 별도</p>
+      <table>
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>세부 내역</th>
+            <th class="num">현재안 (7박)</th>
+            <th class="num">추천 A (남부 1박)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>숙소 (7박)</strong></td>
+            <td>프리맨틀 2 + 세르반테스 1 + (버셀턴 1) + 퍼스 3~4박</td>
+            <td class="num">약 261만 원</td>
+            <td class="num">약 255만 원</td>
+          </tr>
+          <tr>
+            <td><strong>렌터카·유류·주차</strong></td>
+            <td>중형 SUV + 풀커버(Zero Excess) + 주유 + 주차 + 공원패스</td>
+            <td class="num">약 74만 원 (3일)</td>
+            <td class="num">약 88만 원 (4일)</td>
+          </tr>
+          <tr>
+            <td><strong>로트네스트 페리</strong></td>
+            <td>프리맨틀 B-Shed 3인 왕복 + 순환버스 + 스노클링</td>
+            <td class="num">약 29만 원</td>
+            <td class="num">약 29만 원</td>
+          </tr>
+          <tr>
+            <td><strong>액티비티 입장료</strong></td>
+            <td>버셀턴 제티 + 캐버샴/AQWA + 퍼스 민트 + 란셀린(+동굴)</td>
+            <td class="num">약 29만 원</td>
+            <td class="num">약 35만 원</td>
+          </tr>
+          <tr>
+            <td><strong>공항·시내 교통</strong></td>
+            <td>공항 우버 + 기차/버스</td>
+            <td class="num">약 12만 원</td>
+            <td class="num">약 12만 원</td>
+          </tr>
+          <tr>
+            <td><strong>식비·간식 (8일)</strong></td>
+            <td>랍스터 쉑·피시앤칩스·외식 + 아파트먼트 간단 조식</td>
+            <td class="num">약 125만 원</td>
+            <td class="num">약 125만 원</td>
+          </tr>
+          <tr>
+            <td><strong>2/14 공항 라운지</strong></td>
+            <td>일반 체크아웃(10:00) 후 PER T1 라운지 3인 이용 시</td>
+            <td class="num">약 16만 원</td>
+            <td class="num">약 16만 원</td>
+          </tr>
+          <tr class="total-row">
+            <td colspan="2">▶ 기본 총예산 (7박 + 공항 라운지)</td>
+            <td class="num">약 546만 원</td>
+            <td class="num">약 560만 원</td>
+          </tr>
+          <tr class="total-row">
+            <td colspan="2">▶ ⭐ 여유 총예산 (2/14 숙소 1박 추가, 22:00까지 사용)</td>
+            <td class="num">약 569만 원</td>
+            <td class="num">약 583만 원</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 5: 운전·준비물 -->
+  <section id="tips" class="tab-panel">
+    <div class="card">
+      <h2>🚗 서호주 렌터카 운전 필수 주의사항</h2>
+      <ul style="margin:0; padding-left:18px; font-size:14px;">
+        <li><strong>좌측 통행 &amp; 우측 핸들:</strong> 회전교차로(Roundabout) 진입 시 <strong>오른쪽 차량에 양보</strong> 후 시계 방향 회전.</li>
+        <li><strong>야생 캥거루 주의:</strong> 일몰(19:10) 이후 외곽 국도 주행 금지! 출몰 시 급핸들 금지, 직진 감속.</li>
+        <li><strong>속도 단속 엄격:</strong> 스쿨존(40km/h), 시내(50~60km/h), 국도(100~110km/h). 운전 중 휴대폰 조작 절대 금지.</li>
+        <li><strong>필수 지참물:</strong> 국제운전면허증 + <strong>한국 운전면허증 원본</strong> + 여권 + 본인 명의 실물 신용카드.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>🎒 2월 한여름(18~31°C) 필수 준비물 &amp; 검역</h2>
+      <ul style="margin:0; padding-left:18px; font-size:14px;">
+        <li><strong>자외선 차단:</strong> SPF50+ 선크림(현지 Chemist Warehouse <em>Cancer Council</em> 추천), 선글라스, 챙 모자, 래시가드.</li>
+        <li><strong>물놀이·사막:</strong> 수영복, 아쿠아슈즈, 개인 스노클링 마스크, <strong>얇은 바람막이</strong>(피나클스 사막 밤바람·기내 냉방).</li>
+        <li><strong>전기·통신:</strong> 호주용 <strong>O타입(삼발이) 어댑터</strong>, 외곽(피나클스·남부) 수신율 최강 <strong>Telstra 망 eSIM</strong> 추천.</li>
+        <li><strong>호주 입국 검역:</strong> 음식물·상비약은 조금이라도 애매하면 무조건 <strong>입국신고서 'Yes(신고)' 체크</strong>!</li>
+        <li><strong>응급전화:</strong> 호주 경찰·구급·소방 통합 <strong>000</strong> / 외교부 영사콜센터 <strong>+82-2-3210-0404</strong></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  2027 서호주 퍼스 가족 여행 공유 페이지 · 개인정보·예약번호 제외 버전
+</footer>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function showPlan(id, btn) {
+    document.getElementById('planA').style.display = id === 'planA' ? 'block' : 'none';
+    document.getElementById('planCurrent').style.display = id === 'planCurrent' ? 'block' : 'none';
+    btn.parentElement.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  const items = [
+    { id: 'flight', text: '싱가포르항공 왕복 항공권 발권 (출국 좌석 지정 완료)', defaultDone: true },
+    { id: 'krisflyer', text: '가족 2인 KrisFlyer 무료 가입 & 예약 연동 (기내 무료 Wi-Fi + 마일리지)' },
+    { id: 'eta', text: '호주 ETA 비자 3인 신청 (공식 AustralianETA 앱, 1인 A$20)' },
+    { id: 'stay1', text: '프리맨틀 2박 숙소 예약 (2/7~2/9, 무료취소 조건)' },
+    { id: 'stay2', text: '세르반테스 1박 숙소 예약 (2/9~2/10)' },
+    { id: 'stay3', text: '버셀턴 1박 숙소 예약 (추천 A 선택 시, 2/10~2/11)' },
+    { id: 'stay4', text: '퍼스 시내 아파트먼트 예약 (세탁기·주방 완비 + 2/14 1박 추가 여부 결정)' },
+    { id: 'car', text: '렌터카 예약 (중형 SUV + Zero Excess 풀커버 + 2/12 09:00 반납)' },
+    { id: 'idp', text: '국제운전면허증 발급 (한국 면허증 원본 함께 지참)' },
+    { id: 'ferry', text: '로트네스트 왕복 페리 예약 (2/8 Fremantle B-Shed 08:30↔18:30)' },
+    { id: 'jetty', text: '버셀턴 제티 꼬마기차 & 수중전망대 예약 (2/11 오전)' },
+    { id: 'mint', text: '더 퍼스 민트 금괴 주조 투어 예약 (2/14 10:30)' },
+    { id: 'ins', text: '해외 여행자보험 3인 가입 및 영문 증권 저장' },
+    { id: 'checkin', text: '2/13(토) 01:20 귀국편 온라인 체크인 → 3인 무료 좌석 지정' }
+  ];
+
+  const saved = JSON.parse(localStorage.getItem('perth2027_checks') || '{}');
+  const listEl = document.getElementById('checklist');
+  items.forEach(item => {
+    const checked = saved[item.id] !== undefined ? saved[item.id] : !!item.defaultDone;
+    const label = document.createElement('label');
+    label.className = 'checklist-item' + (checked ? ' done' : '');
+    label.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''}><span>${item.text}</span>`;
+    label.querySelector('input').addEventListener('change', (e) => {
+      saved[item.id] = e.target.checked;
+      localStorage.setItem('perth2027_checks', JSON.stringify(saved));
+      label.classList.toggle('done', e.target.checked);
+    });
+    listEl.appendChild(label);
+  });
+</script>
+</body>
+</html>
