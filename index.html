@@ -383,6 +383,43 @@
     border-radius: 999px;
     margin-left: 4px;
   }
+  .leg-time-badge {
+    background: rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1.5px solid #94a3b8;
+    box-shadow: 0 2px 5px rgba(15,23,42,0.22);
+    white-space: nowrap;
+  }
+  .leg-bar {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .leg-row {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ocean);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .leg-arrow {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin: 0 4px;
+    white-space: nowrap;
+  }
   .route-summary-list {
     margin-top: 12px;
     display: grid;
@@ -511,6 +548,7 @@
         <span><span class="dot" style="background:#0284c7;margin-right:4px;"></span>일반 관광지 · 이동 경유지</span>
       </div>
       <div id="trip-map"></div>
+      <div id="leg-bar" class="leg-bar"></div>
       <div id="route-summary" class="route-summary-list"></div>
     </div>
   </section>
@@ -809,24 +847,24 @@
 
   const ROUTES = {
     planA: [
-      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'] },
-      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'] },
-      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2h 45m', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'] },
-      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 남하 약 3h 30m', spots: ['cervantes', 'lancelin', 'mandurah', 'busselton'] },
-      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '남부 관광 → 일몰 전 퍼스 복귀', spots: ['busselton', 'canalrocks', 'mammoth', 'hamelin', 'perthcbd'] },
-      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'] },
-      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '우버/기차 (캐버샴 또는 AQWA)', spots: ['perthcbd', 'caversham'] },
-      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'] }
+      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'], legs: ['🚗 35분'] },
+      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'], legs: ['⛴️ 25분', '⛴️ 25분'] },
+      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2시간 55분', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'], legs: ['🚗 1시간 10분', '🚗 1시간 30분', '🚗 15분'] },
+      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 남하 (중간 휴식 포함)', spots: ['cervantes', 'lancelin', 'mandurah', 'busselton'], legs: ['🚗 55분', '🚗 2시간 10분', '🚗 1시간 50분'] },
+      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '남부 관광 → 일몰 전 퍼스 복귀', spots: ['busselton', 'canalrocks', 'mammoth', 'hamelin', 'perthcbd'], legs: ['🚗 40분', '🚗 35분', '🚗 25분', '🚗 3시간 15분'] },
+      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'], legs: ['🚗 10분', '🚗 5분', '🚆/🚗 15분'] },
+      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '우버/기차 약 25분', spots: ['perthcbd', 'caversham'], legs: ['🚗 25분'] },
+      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'], legs: ['🚶/🚗 5분', '🚗 20분'] }
     ],
     planCurrent: [
-      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'] },
-      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'] },
-      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2h 45m', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'] },
-      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 약 2h 30m', spots: ['cervantes', 'lancelin', 'perthcbd'] },
-      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '남부 당일 왕복 약 5h 30m', spots: ['perthcbd', 'busselton', 'canalrocks', 'perthcbd'] },
-      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'] },
-      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '기차/우버 (AQWA 또는 캐버샴)', spots: ['perthcbd', 'aqwa'] },
-      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'] }
+      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'], legs: ['🚗 35분'] },
+      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'], legs: ['⛴️ 25분', '⛴️ 25분'] },
+      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2시간 55분', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'], legs: ['🚗 1시간 10분', '🚗 1시간 30분', '🚗 15분'] },
+      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 약 2시간 25분', spots: ['cervantes', 'lancelin', 'perthcbd'], legs: ['🚗 55분', '🚗 1시간 30분'] },
+      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '남부 당일 왕복 약 6시간', spots: ['perthcbd', 'busselton', 'canalrocks', 'perthcbd'], legs: ['🚗 2시간 30분', '🚗 40분', '🚗 2시간 50분'] },
+      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'], legs: ['🚗 10분', '🚗 5분', '🚆/🚗 15분'] },
+      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '기차/우버 약 25분', spots: ['perthcbd', 'aqwa'], legs: ['🚗 25분'] },
+      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'], legs: ['🚶/🚗 5분', '🚗 20분'] }
     ]
   };
 
@@ -897,6 +935,8 @@
     routeLayerGroup.clearLayers();
     const routes = ROUTES[currentMapPlan].filter(r => currentMapDay === 0 || r.day === currentMapDay);
     const boundsPoints = [];
+    const legBarEl = document.getElementById('leg-bar');
+    legBarEl.innerHTML = '';
     const summaryEl = document.getElementById('route-summary');
     summaryEl.innerHTML = '';
     const seenMarkers = new Set();
@@ -904,12 +944,43 @@
     routes.forEach(r => {
       const latlngs = r.spots.map(k => SPOTS[k].coords);
       latlngs.forEach(pt => boundsPoints.push(pt));
-      L.polyline(latlngs, {
-        color: r.color,
-        weight: currentMapDay === 0 ? 3.5 : 5,
-        opacity: 0.85,
-        dashArray: r.dashed ? '7, 7' : null
-      }).addTo(routeLayerGroup);
+
+      // Draw each leg separately for accurate tooltips & midpoint time badges
+      let legChainHtml = `<strong>${r.label}:</strong> `;
+      for (let i = 0; i < r.spots.length - 1; i++) {
+        const fromSpot = SPOTS[r.spots[i]];
+        const toSpot = SPOTS[r.spots[i + 1]];
+        const legTime = (r.legs && r.legs[i]) ? r.legs[i] : '';
+        const segLine = L.polyline([fromSpot.coords, toSpot.coords], {
+          color: r.color,
+          weight: currentMapDay === 0 ? 3.5 : 5,
+          opacity: 0.85,
+          dashArray: r.dashed ? '7, 7' : null
+        }).addTo(routeLayerGroup);
+        if (legTime) {
+          segLine.bindTooltip(`${r.label}: ${fromSpot.name} → ${toSpot.name} (${legTime})`, { sticky: true });
+          if (currentMapDay !== 0 && !(r.day === 2 && i === 1)) {
+            const mid = [
+              (fromSpot.coords[0] + toSpot.coords[0]) / 2,
+              (fromSpot.coords[1] + toSpot.coords[1]) / 2
+            ];
+            const timeIcon = L.divIcon({
+              className: '',
+              html: `<div class="leg-time-badge" style="border-color:${r.color};">${legTime}</div>`,
+              iconSize: [86, 22],
+              iconAnchor: [43, 11]
+            });
+            L.marker(mid, { icon: timeIcon, interactive: false, zIndexOffset: 200 }).addTo(routeLayerGroup);
+          }
+        }
+        if (i === 0) legChainHtml += fromSpot.name;
+        legChainHtml += ` <span class="leg-arrow">${legTime || '→'}</span> ${toSpot.name}`;
+      }
+      const legRow = document.createElement('div');
+      legRow.className = 'leg-row';
+      legRow.style.borderLeftColor = r.color;
+      legRow.innerHTML = legChainHtml;
+      legBarEl.appendChild(legRow);
 
       r.spots.forEach((k, idx) => {
         const s = SPOTS[k];
