@@ -349,6 +349,40 @@
     border: 2px solid #fff;
     box-shadow: 0 2px 6px rgba(15,23,42,0.35);
   }
+  .map-stay-badge {
+    background: #0f294a;
+    color: #fef08a;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 2px solid #f59e0b;
+    box-shadow: 0 3px 8px rgba(15,23,42,0.45);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    font-size: 12.5px;
+    color: #475569;
+    margin-bottom: 8px;
+  }
+  .stay-pill-inline {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 4px;
+  }
   .route-summary-list {
     margin-top: 12px;
     display: grid;
@@ -472,6 +506,10 @@
         <button class="toggle-btn" id="mapBtnCurrent" onclick="setMapPlan('planCurrent', this)">현재안 (퍼스 시내 4박)</button>
       </div>
       <div id="day-chips" class="day-chips"></div>
+      <div class="map-legend">
+        <span><span class="map-stay-badge" style="font-size:10.5px;padding:1px 6px;">🏨 숙소</span> 숙박 거점 (박수 표시)</span>
+        <span><span class="dot" style="background:#0284c7;margin-right:4px;"></span>일반 관광지 · 이동 경유지</span>
+      </div>
       <div id="trip-map"></div>
       <div id="route-summary" class="route-summary-list"></div>
     </div>
@@ -836,6 +874,24 @@
     });
   }
 
+  const STAYS = {
+    planA: {
+      fremantle: '프리맨틀 2박 (2/7~2/9)',
+      cervantes: '세르반테스 1박 (2/9~2/10)',
+      busselton: '버셀턴 1박 (2/10~2/11)',
+      perthcbd:  '퍼스 시내 3박 (2/11~2/14)'
+    },
+    planCurrent: {
+      fremantle: '프리맨틀 2박 (2/7~2/9)',
+      cervantes: '세르반테스 1박 (2/9~2/10)',
+      perthcbd:  '퍼스 시내 4박 (2/10~2/14)'
+    }
+  };
+  const STAY_SHORT = {
+    planA:       { fremantle: '🏨 2박', cervantes: '🏨 1박', busselton: '🏨 1박', perthcbd: '🏨 3박' },
+    planCurrent: { fremantle: '🏨 2박', cervantes: '🏨 1박', perthcbd: '🏨 4박' }
+  };
+
   function renderMapRoute() {
     if (!tripMap || !routeLayerGroup) return;
     routeLayerGroup.clearLayers();
@@ -861,20 +917,35 @@
         if (seenMarkers.has(markerKey)) return;
         seenMarkers.add(markerKey);
 
-        const badgeText = currentMapDay === 0 ? `D${r.day}` : `${idx + 1}`;
-        const icon = L.divIcon({
-          className: '',
-          html: `<div class="map-marker-badge" style="background:${r.color};">${badgeText}</div>`,
-          iconSize: [26, 26],
-          iconAnchor: [13, 13]
-        });
+        const stayInfo = STAYS[currentMapPlan][k];
+        const isStay = !!stayInfo;
+        let icon;
+        if (isStay) {
+          const shortLabel = currentMapDay === 0 ? STAY_SHORT[currentMapPlan][k] : `🏨 숙소`;
+          icon = L.divIcon({
+            className: '',
+            html: `<div class="map-stay-badge">${shortLabel}</div>`,
+            iconSize: [64, 26],
+            iconAnchor: [32, 13]
+          });
+        } else {
+          const badgeText = currentMapDay === 0 ? `D${r.day}` : `${idx + 1}`;
+          icon = L.divIcon({
+            className: '',
+            html: `<div class="map-marker-badge" style="background:${r.color};">${badgeText}</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+          });
+        }
         const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${s.coords[0]},${s.coords[1]}`;
-        const marker = L.marker(s.coords, { icon }).addTo(routeLayerGroup);
-        marker.bindPopup(`<strong>${r.label} · ${s.name}</strong><br>${s.desc}<br><span style="color:#64748b;font-size:12px;">${r.mode}</span><br><a href="${gmapUrl}" target="_blank" style="color:#0284c7;font-weight:700;">구글 지도에서 보기 ↗</a>`);
+        const marker = L.marker(s.coords, { icon, zIndexOffset: isStay ? 500 : 0 }).addTo(routeLayerGroup);
+        const stayLine = isStay ? `<div style="margin:3px 0;color:#92400e;font-weight:800;">🏨 숙소 거점: ${stayInfo}</div>` : '';
+        marker.bindPopup(`<strong>${r.label} · ${s.name}</strong>${stayLine}<div>${s.desc}</div><span style="color:#64748b;font-size:12px;">${r.mode}</span><br><a href="${gmapUrl}" target="_blank" style="color:#0284c7;font-weight:700;">구글 지도에서 보기 ↗</a>`);
 
         const card = document.createElement('div');
         card.className = 'route-spot-card';
-        card.innerHTML = `<strong><span class="dot" style="background:${r.color};margin-right:5px;"></span>${r.label} · ${s.name}</strong><div>${s.desc}</div><a href="${gmapUrl}" target="_blank" onclick="event.stopPropagation()">구글 지도 열기 ↗</a>`;
+        const stayPill = isStay ? `<span class="stay-pill-inline">🏨 ${stayInfo}</span>` : '';
+        card.innerHTML = `<strong><span class="dot" style="background:${r.color};margin-right:5px;"></span>${r.label} · ${s.name}${stayPill}</strong><div>${s.desc}</div><a href="${gmapUrl}" target="_blank" onclick="event.stopPropagation()">구글 지도 열기 ↗</a>`;
         card.onclick = () => { tripMap.setView(s.coords, 11, { animate: true }); marker.openPopup(); };
         summaryEl.appendChild(card);
       });
