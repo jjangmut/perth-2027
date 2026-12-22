@@ -111,6 +111,14 @@
   }
   .alert.amber { background: #fffbeb; border-color: #fde68a; border-left-color: var(--sunset); }
 
+  .toggle-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .toggle-btn {
+    flex: 1; min-width: 150px; padding: 10px 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff; font-size: 13.5px;
+    font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .toggle-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
   .day-item {
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -272,8 +280,14 @@
 
   <!-- TAB 1: 확정 일정 -->
   <section id="itinerary" class="tab-panel active">
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="itinBtnA" onclick="showItinPlan('planA')">✅ Plan A · 현재 확정 (남부 1박 + 퍼스 3박)</button>
+      <button class="toggle-btn" id="itinBtnB" onclick="showItinPlan('planB')">🌿 Plan B · 대안 (남부 2박 + 퍼스 2박)</button>
+    </div>
+
+    <div id="itinPlanA">
     <div class="alert">
-      <strong>✅ 핵심 예약 전원 완료:</strong> 항공권(싱가포르항공) + <strong>7박 숙소 4곳</strong> + <strong>렌터카(NoBirds Nissan X-Trail · 풀커버)</strong>까지 모두 확정되었습니다!
+      <strong>✅ 핵심 예약 전원 완료:</strong> 항공권(싱가포르항공) + <strong>7박 숙소 4곳</strong> + <strong>렌터카(NoBirds Nissan X-Trail · 풀커버)</strong> + <strong>버셀턴 제티</strong>까지 모두 확정되었습니다!
     </div>
 
     <div class="day-item">
@@ -323,15 +337,52 @@
       <div class="day-body">10:00 체크아웃·짐 보관 *(1박 추가 시 22:00까지 객실 사용)* → <strong>10:30 더 퍼스 민트</strong> 금괴 주조 투어 → 시내 브런치·카페 휴식·짐 정리 → <strong>22:30 PER T1 이동</strong> → <strong>2/15(월) 01:20 SQ216 출국</strong> (15:40 인천 도착)</div>
       <div class="day-tip">💡 귀국편 수하물 <strong>1인 25kg</strong> 제한 확인! 크리스샵 사전 주문분은 `SQ600` 기내 수령 추천.</div>
     </div>
+    </div>
+
+    <div id="itinPlanB" style="display:none;">
+      <div class="alert amber">
+        <strong>🌿 Plan B (남부 2박 확대 대안):</strong> 퍼스 1박(-36.5만)을 줄여 버셀턴 1박(+26.7만) + 렌터카 1일(+8만)로 전환! <strong>총예산은 Plan A와 거의 동일(±2만 원)</strong>하며 2/11 밤운전 없이 마가렛 리버·보라넙 숲·카날 록스까지 초여유롭게 봅니다. *(1~3일차는 Plan A와 100% 동일)*
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">1~3일차 · 2/7(일)~2/9(화)</span><span class="stay-badge">프리맨틀 2박 → 세르반테스 1박</span></div>
+        <div class="day-body">Plan A와 동일 (일요일 프리맨틀 마켓 → 로트네스트 풀타임 → 2/9 09:00 렌터카 픽업 · 얀쳅 · 랍스터 쉑 · 피나클스 음력 1/3 은하수)</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">4일차 · 2/10(수) 란셀린 &amp; 버셀턴 남하</span><span class="stay-badge green">🏨 버셀턴 (1/2박)</span></div>
+        <div class="day-body">09:30 세르반테스 출발 → <strong>10:30 란셀린 모래언덕</strong>(🚗 55m) → <strong>만두라</strong> 점심(🚗 2h10m) → <strong>16:30 The Timothée Resort 체크인</strong>(🚗 1h50m) → 해변 산책</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">5일차 · 2/11(목) 남서부 풀데이 (밤운전 0%!)</span><span class="stay-badge green">🏨 버셀턴 (2/2박)</span></div>
+        <div class="day-body">09:00 여유 출발 → <strong>10:00 햄린 베이 야생 가오리</strong>(🚗 1h10m) → <strong>11:30 보라넙 카리 숲</strong> 드라이브(🚗 15m) → <strong>12:30 마가렛 리버</strong> 와이너리·초콜릿 점심(🚗 25m) → <strong>14:30 맘모스 동굴</strong>(🚗 20m) → <strong>16:00 카날 록스 &amp; 인지도프 자연 스파</strong>(🚗 35m) → 남부 숙소 2박째 복귀(🚗 40m)</div>
+        <div class="day-tip">✨ 기존 Plan A에서 가장 빡빡했던 5일차가 서호주 최고 힐링 로드트립으로 바뀝니다!</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">6일차 · 2/12(금) 버셀턴 제티 &amp; 퍼스 입성</span><span class="stay-badge">🏨 Nesuto Mounts Bay (1/2박)</span></div>
+        <div class="day-body">09:30 체크아웃 → <strong>10:00~11:45 버셀턴 제티 꼬마기차 &amp; 수중전망대</strong> *(기존 2/11 예약 무료 변경)* → 점심 후 <strong>13:00 대낮 퍼스 출발</strong>(🚗 2h30m) → 15:30 체크인 → <strong>16:30 NoBirds 렌터카 반납</strong> → 저녁 <strong>엘리자베스 키 야경</strong></div>
+        <div class="day-tip">💡 4일(96시간) 렌터카 무료 변경 (+약 8만 원) · 17:30 마감 전 여유 반납!</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">7일차 · 2/13(토) 캐버샴 &amp; 코테슬로 선셋</span><span class="stay-badge">🏨 Nesuto Mounts Bay (2/2박)</span></div>
+        <div class="day-body">01:20 귀국편 무료 좌석 지정 → 오전 <strong>캐버샴 야생동물 공원</strong>(또는 킹스 파크·블루 보트 하우스) → 오후 기차로 <strong>코테슬로 비치</strong> 해수욕 &amp; 인도양 선셋 → 마지막 밤 만찬</div>
+      </div>
+      <div class="day-item">
+        <div class="day-header"><span class="day-title">8일차 · 2/14(일) 더 퍼스 민트 &amp; 출국</span><span class="stay-badge star">선택: 1박 추가 또는 라운지</span></div>
+        <div class="day-body">10:30 <strong>더 퍼스 민트</strong> 금괴 주조 투어 → 오후 킹스 파크·시내 쇼핑·휴식 → <strong>22:30 PER T1 이동</strong> → <strong>2/15(월) 01:20 SQ216 출국</strong></div>
+      </div>
+    </div>
   </section>
 
   <!-- TAB 2: 동선 지도 -->
   <section id="map" class="tab-panel">
     <div class="card">
-      <h2>🗺️ 확정 일정 일자별 이동 동선 지도</h2>
-      <p style="margin:0 0 8px; font-size:13.2px; color:#475569;">
-        날짜 버튼을 누르면 해당 일차의 차량/페리 이동 시간과 경로가 확대 표시됩니다. 마커나 하단 카드를 누르면 <strong>구글 지도 길찾기</strong>로 바로 연결됩니다.
+      <h2>🗺️ 일자별 이동 동선 지도 (Plan A vs Plan B)</h2>
+      <p style="margin:0 0 10px; font-size:13.2px; color:#475569;">
+        상단 버튼으로 <strong>Plan A(현재 확정 · 남부 1박)</strong>와 <strong>Plan B(대안 · 남부 2박)</strong> 동선을 따로 비교해 볼 수 있습니다. 날짜 버튼을 누르면 해당 구간의 이동 시간이 지도 위에 표시됩니다.
       </p>
+      <div class="toggle-row" style="margin-bottom:8px;">
+        <button class="toggle-btn active" id="mapBtnA" onclick="setMapPlan('planA')">✅ Plan A 동선 (남부 1박 · 기본)</button>
+        <button class="toggle-btn" id="mapBtnB" onclick="setMapPlan('planB')">🌿 Plan B 동선 (남부 2박 · 대안)</button>
+      </div>
       <div id="day-chips" class="day-chips"></div>
       <div class="map-legend">
         <span><span class="map-stay-badge" style="font-size:10.5px;padding:1px 6px;">🏨 숙소</span> 확정 숙박 거점 (4곳)</span>
@@ -520,6 +571,13 @@
     }
   }
 
+  function showItinPlan(plan) {
+    document.getElementById('itinPlanA').style.display = plan === 'planA' ? 'block' : 'none';
+    document.getElementById('itinPlanB').style.display = plan === 'planB' ? 'block' : 'none';
+    document.getElementById('itinBtnA').classList.toggle('active', plan === 'planA');
+    document.getElementById('itinBtnB').classList.toggle('active', plan === 'planB');
+  }
+
   const items = [
     { id: 'flight', text: '싱가포르항공 왕복 항공권 발권 완료 (출국 좌석 지정 완료)', defaultDone: true },
     { id: 'stay1', text: '프리맨틀 2박 숙소 확정 (Fremantle Bed & Breakfast · 2/7~2/9 · 조식포함)', defaultDone: true },
@@ -564,9 +622,13 @@
     lancelin:    { name: '란셀린 모래언덕', coords: [-31.0114, 115.3358], desc: '오전 샌드보딩 체험 (세르반테스 55분)' },
     mandurah:    { name: '만두라 (중간 점심)', coords: [-32.5361, 115.7424], desc: '남부 이동 중 해안 점심·휴식 스톱' },
     busselton:   { name: 'The Timothée Resort (버셀턴)', coords: [-33.6531, 115.3516], desc: '70 Causeway Rd · 트윈룸 퀸2 · 제티 1.9km (차 3분)' },
-    canalrocks:  { name: '카날 록스', coords: [-33.6669, 114.9964], desc: '인도양 화강암 절경 산책 (버셀턴 40분)' },
-    mammoth:     { name: '맘모스 동굴', coords: [-34.0617, 115.0319], desc: '마가렛 리버 대표 석회 동굴' },
-    hamelin:     { name: '햄린 베이 (야생 가오리)', coords: [-34.2192, 115.0289], desc: '해변가 야생 대형 가오리 체험' },
+    canalrocks:    { name: '카날 록스', coords: [-33.6669, 114.9964], desc: '인도양 화강암 절경 산책 (버셀턴 40분)' },
+    injidup:       { name: '인지도프 자연 스파', coords: [-33.7027, 114.9912], desc: '천연 바위 스파 & 인도양 선셋 (Plan B)' },
+    margaretriver: { name: '마가렛 리버 (와이너리·초콜릿)', coords: [-33.9536, 115.0739], desc: '와이너리·초콜릿 팩토리 점심 (Plan B)' },
+    boranup:       { name: '보라넙 카리 숲', coords: [-34.1118, 115.0558], desc: '60m 거대 유칼립투스 숲길 드라이브 (Plan B)' },
+    mammoth:       { name: '맘모스 동굴', coords: [-34.0617, 115.0319], desc: '마가렛 리버 대표 석회 동굴' },
+    hamelin:       { name: '햄린 베이 (야생 가오리)', coords: [-34.2192, 115.0289], desc: '해변가 야생 대형 가오리 체험' },
+    jetty:         { name: '버셀턴 제티 (꼬마기차·수중전망대)', coords: [-33.6306, 115.3388], desc: '왕복 꼬마기차 & 해저 8m 수중전망대' },
     perthcbd:    { name: 'Nesuto Mounts Bay (퍼스 CBD)', coords: [-31.9598, 115.8479], desc: '112 Mounts Bay Rd · 2BR 아파트 · 세탁기/주방 · 무료주차 1대' },
     kingspark:   { name: '킹스 파크', coords: [-31.9609, 115.8322], desc: '트리탑 워크웨이 & 시내 전경' },
     blueboat:    { name: '블루 보트 하우스', coords: [-31.9739, 115.8195], desc: '스완강 인생샷 포토 스팟' },
@@ -575,28 +637,61 @@
     perthmint:   { name: '더 퍼스 민트', coords: [-31.9566, 115.8691], desc: '금괴 주조 투어 (2/14 오전 10:30)' }
   };
 
-  const ROUTES = [
-    { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'], legs: ['🚗 35분'] },
-    { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'], legs: ['⛴️ 25분', '⛴️ 25분'] },
-    { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2시간 55분', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'], legs: ['🚗 1시간 10분', '🚗 1시간 30분', '🚗 15분'] },
-    { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 남하 (중간 휴식 포함)', spots: ['cervantes', 'lancelin', 'mandurah', 'busselton'], legs: ['🚗 55분', '🚗 2시간 10분', '🚗 1시간 50분'] },
-    { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '오전 가오리·동굴 → 15:00 제티 → 19:30 퍼스', spots: ['busselton', 'hamelin', 'mammoth', 'busselton', 'perthcbd'], legs: ['🚗 1시간 10분', '🚗 20분', '🚗 50분', '🚗 2시간 30분'] },
-    { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'], legs: ['🚗 10분', '🚗 5분', '🚆/🚗 15분'] },
-    { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '우버/기차 약 25분', spots: ['perthcbd', 'caversham'], legs: ['🚗 25분'] },
-    { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'], legs: ['🚶/🚗 5분', '🚗 20분'] }
-  ];
+  const ROUTES = {
+    planA: [
+      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'], legs: ['🚗 35분'] },
+      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'], legs: ['⛴️ 25분', '⛴️ 25분'] },
+      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2시간 55분', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'], legs: ['🚗 1시간 10분', '🚗 1시간 30분', '🚗 15분'] },
+      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 남하 (중간 휴식 포함)', spots: ['cervantes', 'lancelin', 'mandurah', 'busselton'], legs: ['🚗 55분', '🚗 2시간 10분', '🚗 1시간 50분'] },
+      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '오전 가오리·동굴 → 15:00 제티 → 19:30 퍼스', spots: ['busselton', 'hamelin', 'mammoth', 'jetty', 'perthcbd'], legs: ['🚗 1시간 10분', '🚗 20분', '🚗 50분', '🚗 2시간 30분'] },
+      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '렌터카 반납 · 도보/기차', spots: ['perthcbd', 'kingspark', 'blueboat', 'cottesloe'], legs: ['🚗 10분', '🚗 5분', '🚆/🚗 15분'] },
+      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '우버/기차 약 25분', spots: ['perthcbd', 'caversham'], legs: ['🚗 25분'] },
+      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '도보 → 22:30 공항 우버', spots: ['perthcbd', 'perthmint', 'airport'], legs: ['🚶/🚗 5분', '🚗 20분'] }
+    ],
+    planB: [
+      { day: 1, label: '1일차 (2/7)', color: '#0284c7', mode: '우버 35분', spots: ['airport', 'fremantle'], legs: ['🚗 35분'] },
+      { day: 2, label: '2일차 (2/8)', color: '#0891b2', mode: '페리 편도 25분', dashed: true, spots: ['fremantle', 'rottnest', 'fremantle'], legs: ['⛴️ 25분', '⛴️ 25분'] },
+      { day: 3, label: '3일차 (2/9)', color: '#d97706', mode: '렌터카 북부 약 2시간 55분', spots: ['fremantle', 'yanchep', 'cervantes', 'pinnacles'], legs: ['🚗 1시간 10분', '🚗 1시간 30분', '🚗 15분'] },
+      { day: 4, label: '4일차 (2/10)', color: '#16a34a', mode: '렌터카 남하 (중간 휴식 포함)', spots: ['cervantes', 'lancelin', 'mandurah', 'busselton'], legs: ['🚗 55분', '🚗 2시간 10분', '🚗 1시간 50분'] },
+      { day: 5, label: '5일차 (2/11)', color: '#dc2626', mode: '남서부 풀데이 순환 (버셀턴 2박!)', spots: ['busselton', 'hamelin', 'boranup', 'margaretriver', 'mammoth', 'canalrocks', 'injidup', 'busselton'], legs: ['🚗 1시간 10분', '🚗 15분', '🚗 25분', '🚗 20분', '🚗 35분', '🚗 10분', '🚗 40분'] },
+      { day: 6, label: '6일차 (2/12)', color: '#7c3aed', mode: '10:00 제티 → 13:00 대낮 퍼스 이동 · 16:30 반납', spots: ['busselton', 'jetty', 'perthcbd'], legs: ['🚗 3분', '🚗 2시간 30분'] },
+      { day: 7, label: '7일차 (2/13)', color: '#db2777', mode: '캐버샴 → 코테슬로 선셋', spots: ['perthcbd', 'caversham', 'cottesloe'], legs: ['🚗 25분', '🚗 35분'] },
+      { day: 8, label: '8일차 (2/14)', color: '#334155', mode: '퍼스 민트 · 킹스파크 → 22:30 공항', spots: ['perthcbd', 'perthmint', 'kingspark', 'blueboat', 'airport'], legs: ['🚶 5분', '🚗 10분', '🚗 5분', '🚗 25분'] }
+    ]
+  };
 
   const STAYS = {
-    fremantle: 'Fremantle B&B · 2박 (2/7~2/9 · 조식포함)',
-    cervantes: 'Pinnacles Edge Resort · 1박 (2/9~2/10)',
-    busselton: 'The Timothée Resort · 1박 (2/10~2/11)',
-    perthcbd:  'Nesuto Mounts Bay · 3박 (2/11~2/14 · 무료주차)'
+    planA: {
+      fremantle: 'Fremantle B&B · 2박 (2/7~2/9 · 조식포함)',
+      cervantes: 'Pinnacles Edge Resort · 1박 (2/9~2/10)',
+      busselton: 'The Timothée Resort · 1박 (2/10~2/11)',
+      perthcbd:  'Nesuto Mounts Bay · 3박 (2/11~2/14 · 무료주차)'
+    },
+    planB: {
+      fremantle: 'Fremantle B&B · 2박 (2/7~2/9 · 조식포함)',
+      cervantes: 'Pinnacles Edge Resort · 1박 (2/9~2/10)',
+      busselton: 'The Timothée Resort · 2박 (2/10~2/12 · 연장안)',
+      perthcbd:  'Nesuto Mounts Bay · 2박 (2/12~2/14 · 축소안)'
+    }
   };
-  const STAY_SHORT = { fremantle: '🏨 2박', cervantes: '🏨 1박', busselton: '🏨 1박', perthcbd: '🏨 3박' };
+  const STAY_SHORT = {
+    planA: { fremantle: '🏨 2박', cervantes: '🏨 1박', busselton: '🏨 1박', perthcbd: '🏨 3박' },
+    planB: { fremantle: '🏨 2박', cervantes: '🏨 1박', busselton: '🏨 2박', perthcbd: '🏨 2박' }
+  };
 
   let tripMap = null;
   let routeLayerGroup = null;
+  let currentMapPlan = 'planA';
   let currentMapDay = 0;
+
+  function setMapPlan(plan) {
+    currentMapPlan = plan;
+    currentMapDay = 0;
+    document.getElementById('mapBtnA').classList.toggle('active', plan === 'planA');
+    document.getElementById('mapBtnB').classList.toggle('active', plan === 'planB');
+    buildDayChips();
+    renderMapRoute();
+  }
 
   function initMapIfNeeded() {
     if (tripMap) return;
@@ -619,7 +714,7 @@
     allBtn.onclick = () => { currentMapDay = 0; buildDayChips(); renderMapRoute(); };
     wrap.appendChild(allBtn);
 
-    ROUTES.forEach(r => {
+    ROUTES[currentMapPlan].forEach(r => {
       const btn = document.createElement('button');
       btn.className = 'day-chip' + (currentMapDay === r.day ? ' active' : '');
       btn.innerHTML = `<span class="dot" style="background:${r.color};"></span>${r.label}`;
@@ -631,7 +726,7 @@
   function renderMapRoute() {
     if (!tripMap || !routeLayerGroup) return;
     routeLayerGroup.clearLayers();
-    const routes = ROUTES.filter(r => currentMapDay === 0 || r.day === currentMapDay);
+    const routes = ROUTES[currentMapPlan].filter(r => currentMapDay === 0 || r.day === currentMapDay);
     const boundsPoints = [];
     const legBarEl = document.getElementById('leg-bar');
     legBarEl.innerHTML = '';
@@ -681,11 +776,11 @@
         if (seenMarkers.has(markerKey)) return;
         seenMarkers.add(markerKey);
 
-        const stayInfo = STAYS[k];
+        const stayInfo = STAYS[currentMapPlan][k];
         const isStay = !!stayInfo;
         let icon;
         if (isStay) {
-          const shortLabel = currentMapDay === 0 ? STAY_SHORT[k] : `🏨 숙소`;
+          const shortLabel = currentMapDay === 0 ? STAY_SHORT[currentMapPlan][k] : `🏨 숙소`;
           icon = L.divIcon({
             className: '',
             html: `<div class="map-stay-badge">${shortLabel}</div>`,
